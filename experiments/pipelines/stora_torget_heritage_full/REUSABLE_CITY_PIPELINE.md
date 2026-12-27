@@ -146,3 +146,16 @@ ffmpeg -y -framerate 30 -i out/storm_pan_v4_frames/frame_%04d.png -i out/storm_a
 - Compositor uses `scene.compositing_node_group` (`CompositorNodeTree` + `CompositorNodeGlare` with `Type="Fog Glow"`), not legacy `scene.node_tree`.
 - Cycles GPU `OPTIX` with `scene.cycles.denoising_use_gpu = True`, `scene.render.use_persistent_data = True`, `scene.render.image_settings.compression = 10`, fixed `seed = 42`, `use_animated_seed = False`.
 - Strictly **1 GPU job at a time** (do not run CUDA Warp bakes concurrently with Cycles GPU renders).
+
+### 7. Shoot Anime & Film Scenes via Layer 2 (`nano-code2video` Pattern)
+
+Once `out/<place>_heritage_v4.blend` is built, do **not** rebuild the city per scene. Copy `experiments/pipelines/shot_template/` (`shot_script.py`, `audio.py`, `render.sh`) for each new scene:
+
+1. Point `SET_BLEND` to your Layer 1 `.blend` and define all camera cuts in one declarative `SHOTS = [(f0, f1, cam_loc, cam_target, lens_mm), ...]` table.
+2. Pick `STYLE = "photoreal"` (Cycles GPU `OPTIX`) or `STYLE = "anime_cel"` (EEVEE + Freestyle line-art, ready for toon ramps / painted sky plates / 2D or 3D characters).
+3. **Contact-sheet look-dev first:** render 6 keyframes across the film into one `tile=3x2` JPEG and inspect in **1** image view call before launching the full render:
+   ```bash
+   blender -b --python-exit-code 1 -P shot_script.py -f 15 -f 60 -f 120 -f 180 -f 240 -f 285
+   ffmpeg -y -pattern_type glob -i "build/f*.png" -vf "scale=480:-1,tile=3x2" -frames:v 1 -q:v 2 /tmp/lookdev_sheet.jpg
+   ```
+4. Run `bash render.sh` once end-to-end (`set -euo pipefail`, exact frame/audio-sample parity, zero `-shortest` truncation).
