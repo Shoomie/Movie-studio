@@ -136,6 +136,7 @@ experiments/sundsvall_scene/
 projects/
 shared/style_anchors/
 shared/sfx_library/
+shared/voices/
 *.blend
 *.npz
 *.glb

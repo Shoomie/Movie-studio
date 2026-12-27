@@ -1,52 +1,54 @@
-# Generative Anime Studio
+# Movie Studio — Real-World 3D City & Storm Pipeline
 
-A structured production workspace for directing, illustrating, animating, scoring, and mastering short narrative anime films using **Nano Banana 3** (character & location plates), **Kling 4.5 Preview** (multi-scene animation), **Gemini 3.8 Flash TTS** (persistent acted voices), and **Python/FFmpeg** (psychoacoustic DSP, surgical editing, Whisper subtitle alignment, and delivery).
+A lightweight, reproducible repository of scripts, Blender 5.3.1 procedural builders, **NVIDIA Warp** physics pre-bakes, and documentation for reconstructing **real-world plazas, heritage districts, and atmospheric storm scenes** from open GIS data (OpenStreetMap) and open-licensed reference photography (Wikimedia Commons).
+
+- **Cost:** €0 per frame (local procedural geometry + PBR shaders + Cycles GPU `OPTIX`)
+- **Zero local place data committed:** Downloaded photos, GIS dumps, `.blend` files, Warp caches, renders, videos, audio masters, and `.env` secrets are intentionally git-ignored.
+
+## Start Here (Real-World 3D Pipeline v4)
+
+- [REUSABLE_CITY_PIPELINE.md](experiments/pipelines/stora_torget_heritage_full/REUSABLE_CITY_PIPELINE.md) — end-to-end architecture, step-by-step workflow for any city/district, v4 module layout, Blender 5.3.1 API notes, and RTX 4070 `OPTIX` settings.
+- [warp_sim/README.md](experiments/pipelines/stora_torget_heritage_full/warp_sim/README.md) — setting up `warp-lang` and running the GPU water ripple, fountain wave, cloth flag, and signage generators.
 
 ## Directory Layout
 
 ```text
-Anime/
-├── README.md                         # Studio overview & quickstart
-├── .env.example                      # Environment variable template (never commit .env)
-├── docs/                             # Craft & technical reference library
-│   ├── production_workflow.md        # End-to-end 6-stage film pipeline
-│   ├── cinematography_and_directing.md # 80s-90s anime shot grammar, pacing & editing
-│   ├── style_bible_and_prompting.md  # Defeating AI gloss, 2-image anchor trick, Kling 4.5 rules
-│   └── audio_and_dsp_guide.md        # Persistent Gemini TTS, convolution reverb DSP, ducking & subs
-├── shared/                           # Reusable studio assets across projects
-│   ├── style_anchors/                # Approved 1990s cel-anime visual anchor frames
-│   ├── voices/                       # Registry of persistent Gemini TTS voice IDs (no secrets)
-│   ├── sfx_library/                  # Reusable room tones, rain beds & Foley
-│   └── templates/                    # Starter templates for new short films
-├── scripts/                          # Reusable Python/FFmpeg production tools
-│   ├── make_reference_sheet.py       # Build clean watermark-free 16:9 Kling 4.5 sheets
-│   ├── inspect_video.py              # Extract opening frames, 1fps sheets & scene-cut timestamps
-│   ├── dsp_audio_toolkit.py          # Stereo convolution reverb, memory EQ, phone EQ & ducking
-│   ├── whisper_align.py              # Whisper word/phrase timestamp verification
-│   └── export_discord.py             # 2-pass H.264 <20 MB (+faststart) Discord exporter
-└── projects/
-    └── 001_harnosand_future/         # Complete archived production: Härnösand Cyberpunk Future
+Movie-studio/
+├── README.md                                 # Overview & quickstart
+├── .env.example                              # Environment variable template (never commit .env)
+├── docs/                                     # Production, cinematography, lighting & audio DSP guides
+├── scripts/                                  # Reusable Python/FFmpeg media utilities
 └── experiments/
     └── pipelines/
-        └── stora_torget_heritage_full/ # Reusable real-world 3D city & storm pipeline (v4)
+        ├── stora_torget_heritage_full/       # Primary v4 real-world 3D heritage & storm pipeline
+        │   ├── compute_alignment.py          # Exact OSM street-grid azimuth & basis vectors
+        │   ├── fetch_building_refs.py        # Polite rate-limited Wikimedia Commons photo harvester
+        │   ├── build_stora_torget_v4.py      # v4 master assembler, 5-still verifier & 15s renderer
+        │   ├── generate_storm_audio.py       # 15s 48kHz stereo thunder WAV synced to lightning & gusts
+        │   ├── builders/                     # Modular O(1) bmesh city, facade, water, flag & storm builders
+        │   ├── warp_sim/                     # NVIDIA Warp GPU bakers & Pillow heritage sign generator
+        │   └── colab/                        # Optional Colab notebook for AI 3D statue recon (.glb)
+        ├── stora_torget_gis/                 # OSM-to-JSON conversion helpers
+        ├── blender_cel/                      # Cel-shading Blender experiments
+        ├── depth_projection/                 # Depth-map projection experiments
+        └── threejs_scene/                    # Three.js web preview experiment
 ```
 
-## Real-World 3D City & Storm Pipeline (v4)
+## Quickstart
 
-To reconstruct any real-world plaza, heritage district, or city block in **Blender 5.3.1** (`€0/frame`, Cycles GPU `OPTIX` + **NVIDIA Warp** physics pre-bakes + procedural stereo thunderstorm audio), see:
-
-- [REUSABLE_CITY_PIPELINE.md](experiments/pipelines/stora_torget_heritage_full/REUSABLE_CITY_PIPELINE.md) — end-to-end architecture, v4 modules, Blender 5.3.1 API gotchas, and GPU render settings.
-- [warp_sim/README.md](experiments/pipelines/stora_torget_heritage_full/warp_sim/README.md) — setting up `warp-lang` and running the GPU water ripple, fountain wave, cloth flag, and signage generators.
-
-*Note: Local place data (`data/`, `refs/`, `gis_alignment.json`), `.blend` scenes, Warp simulation caches, rendered frames/videos (`out/`), third-party cloned repos (`experiments/tools/`), and `.env` secrets are intentionally git-ignored so this repository stays lightweight and reproducible.*
-
-## Starting a New Project
-
-1. Copy `shared/templates/` into `projects/002_<project_name>/` with `references/`, `raw_renders/`, `audio/`, `scripts/`, and `outputs/`.
-2. Draft `storyboard.md` first — lock emotional arc, screen direction, shot durations, and whether you are using **Option B (standalone studio audio)** before generating a single image.
-3. Build and visually approve **all Style Bible plates** before spending video credits (see `docs/style_bible_and_prompting.md`).
-4. Roll all Kling 4.5 scenes at `480p` draft first, run `scripts/inspect_video.py` on every clip, lock the edit + audio mix, and only upscale final approved clips to `1080p` via `draft_to_final_video`.
+1. Install **Blender 5.3.1+**, **FFmpeg**, and Python 3 with `numpy` & `pillow`.
+2. (Optional, for GPU physics pre-bakes) Create a dedicated venv with **NVIDIA Warp**:
+   ```bash
+   python3 -m venv .venv
+   .venv/bin/pip install warp-lang numpy pillow
+   ```
+3. Follow [REUSABLE_CITY_PIPELINE.md](experiments/pipelines/stora_torget_heritage_full/REUSABLE_CITY_PIPELINE.md) to:
+   - Pull OSM data & run `compute_alignment.py`
+   - Harvest reference photos via `fetch_building_refs.py`
+   - Run Warp pre-bakes sequentially (`--device cuda`, strictly 1 GPU job at a time)
+   - Assemble, verify 5 stills, and render in Blender 5.3.1 Cycles GPU `OPTIX`
+   - Generate synced stereo thunderstorm audio and mux with FFmpeg
 
 ## Environment Setup
 
-Copy `.env.example` to `.env` (git-ignored) and set `GEMINI_API_KEY` for `gemini-3.8-flash-tts` / `lyria-3.5`. Kling 4.5 runs through Antigravity's native Kling AI MCP OAuth connection.
+If you use optional audio/AI tools from `scripts/`, copy `.env.example` to `.env` (git-ignored) and fill in your own keys.
