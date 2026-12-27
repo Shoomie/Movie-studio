@@ -1,0 +1,200 @@
+{
+  "district": "stora_torget_sundsvall",
+  "buildings": [
+    {
+      "slug": "gustav_ii_adolf_statue",
+      "name": "Gustav II Adolfs staty, Sundsvall",
+      "priority": 1,
+      "max_images": 10,
+      "categories": [
+        "Category:Gustav II Adolf statue",
+        "Category:Gustav II Adolf statue, Sundsvall"
+      ],
+      "queries": [
+        "Gustav II Adolf Sundsvall",
+        "Gustav II Adolfs staty Sundsvall",
+        "Gustav Adolf statue Sundsvall",
+        "\"Gustav II Adolf\" \"Stora torget\" Sundsvall"
+      ],
+      "must_contain_any": ["gustav", "staty", "statue", "adolf", "monument"],
+      "prefer_keywords": ["stora torget", "sundsvall", "staty", "statue", "bak", "sida", "back", "side", "front", "detail", "closeup"],
+      "exclude_keywords": ["stockholm", "göteborg", "gothenburg", "uppsala", "malmö", "lützen", "lutzen", "bremen", "helsinki", "painting", "coin", "stamp", "grav", "karta", "map", "plan"]
+    },
+    {
+      "slug": "hirschska_huset",
+      "name": "Hirschska huset",
+      "priority": 1,
+      "max_images": 8,
+      "categories": [
+        "Category:Hirschska huset"
+      ],
+      "queries": [
+        "Hirschska huset Sundsvall",
+        "Hirschska huset Stora torget Sundsvall"
+      ],
+      "must_contain_any": ["hirschska", "hirsch"],
+      "prefer_keywords": ["sundsvall", "fasad", "facade", "torget", "gavel", "torn", "detail"],
+      "exclude_keywords": ["karta", "map", "ritning", "drawing", "plan", "interiör", "interior"]
+    },
+    {
+      "slug": "holmstromska_huset",
+      "name": "Holmströmska huset / Innergården 1891",
+      "priority": 1,
+      "max_images": 8,
+      "categories": [
+        "Category:Holmströmska huset"
+      ],
+      "queries": [
+        "Holmströmska huset Sundsvall",
+        "Holmstromska huset Sundsvall",
+        "Stora torget Sundsvall norra sidan",
+        "Innergården 1891 Sundsvall"
+      ],
+      "must_contain_any": ["holmström", "holmstrom", "innergården"],
+      "prefer_keywords": ["holmström", "holmstrom", "innergården", "1891", "stora torget", "fasad"],
+      "exclude_keywords": ["karta", "map", "ritning", "drawing", "plan"]
+    },
+    {
+      "slug": "stadshuset",
+      "name": "Sundsvalls stadshus",
+      "priority": 1,
+      "max_images": 8,
+      "categories": [
+        "Category:Stadshuset, Sundsvall",
+        "Category:Sundsvalls stadshus"
+      ],
+      "queries": [
+        "Sundsvalls stadshus",
+        "Stadshuset Sundsvall",
+        "Sundsvall town hall"
+      ],
+      "must_contain_any": ["stadshus", "stadshuset", "town hall"],
+      "prefer_keywords": ["sundsvall", "stora torget", "fasad", "baksida", "park", "esplanaden"],
+      "exclude_keywords": ["stockholm", "göteborg", "uppsala", "malmö", "östersund", "interiör", "interior", "karta", "map", "ritning"]
+    },
+    {
+      "slug": "bernska_huset",
+      "name": "Bernska huset",
+      "priority": 2,
+      "max_images": 6,
+      "categories": [
+        "Category:Bernska huset"
+      ],
+      "queries": [
+        "Bernska huset Sundsvall"
+      ],
+      "must_contain_any": ["bernska"],
+      "prefer_keywords": ["sundsvall", "fasad", "stora torget", "torggatan", "storgatan"],
+      "exclude_keywords": ["karta", "map", "ritning", "plan"]
+    },
+    {
+      "slug": "centralhotellet",
+      "name": "Centralhotellet Sundsvall",
+      "priority": 2,
+      "max_images": 6,
+      "categories": [
+        "Category:Centralhotellet Sundsvall"
+      ],
+      "queries": [
+        "Centralhotellet Sundsvall"
+      ],
+      "must_contain_any": ["centralhotellet", "centralhotell"],
+      "prefer_keywords": ["sundsvall", "fasad", "storgatan", "stora torget"],
+      "exclude_keywords": ["stockholm", "göteborg", "malmö", "örebro", "karlstad", "karta", "map", "ritning"]
+    },
+    {
+      "slug": "rahmska_huset",
+      "name": "Rahmska huset",
+      "priority": 2,
+      "max_images": 6,
+      "categories": [
+        "Category:Rahmska huset"
+      ],
+      "queries": [
+        "Rahmska huset Sundsvall"
+      ],
+      "must_contain_any": ["rahmska", "rahm"],
+      "prefer_keywords": ["sundsvall", "fasad", "storgatan", "stora torget"],
+      "exclude_keywords": ["karta", "map", "ritning", "plan"]
+    },
+    {
+      "slug": "handelsbankens_hus",
+      "name": "Handelsbankens hus Sundsvall",
+      "priority": 2,
+      "max_images": 6,
+      "categories": [
+        "Category:Handelsbankens hus, Sundsvall"
+      ],
+      "queries": [
+        "Handelsbankens hus Sundsvall",
+        "Handelsbanken Sundsvall Stora torget"
+      ],
+      "must_contain_any": ["handelsbank"],
+      "prefer_keywords": ["sundsvall", "fasad", "stora torget", "storgatan"],
+      "exclude_keywords": ["stockholm", "göteborg", "malmö", "uppsala", "karta", "map", "ritning"]
+    },
+    {
+      "slug": "sundsvallsbankens_hus",
+      "name": "Sundsvallsbankens hus",
+      "priority": 2,
+      "max_images": 6,
+      "categories": [
+        "Category:Sundsvallsbankens hus"
+      ],
+      "queries": [
+        "Sundsvallsbankens hus",
+        "Sundsvalls Enskilda Bank Sundsvall"
+      ],
+      "must_contain_any": ["sundsvallsbank", "enskilda bank"],
+      "prefer_keywords": ["sundsvall", "fasad", "storgatan", "torget", "kyrkogatan"],
+      "exclude_keywords": ["karta", "map", "ritning", "plan"]
+    },
+    {
+      "slug": "hedbergska_huset",
+      "name": "Hedbergska huset",
+      "priority": 2,
+      "max_images": 6,
+      "categories": [
+        "Category:Hedbergska huset"
+      ],
+      "queries": [
+        "Hedbergska huset Sundsvall"
+      ],
+      "must_contain_any": ["hedbergska", "hedberg"],
+      "prefer_keywords": ["sundsvall", "fasad", "esplanaden", "kyrkogatan"],
+      "exclude_keywords": ["karta", "map", "ritning", "plan"]
+    },
+    {
+      "slug": "knaust",
+      "name": "Hotell Knaust",
+      "priority": 2,
+      "max_images": 8,
+      "categories": [
+        "Category:Hotel Knaust"
+      ],
+      "queries": [
+        "Hotell Knaust Sundsvall",
+        "Knaust Sundsvall"
+      ],
+      "must_contain_any": ["knaust"],
+      "prefer_keywords": ["sundsvall", "fasad", "facade", "storgatan", "kyrkogatan", "exterior", "hörn"],
+      "exclude_keywords": ["karta", "map", "ritning", "plan"]
+    },
+    {
+      "slug": "ahlens_block",
+      "name": "Åhléns / Stora Torget northeast-east block",
+      "priority": 2,
+      "max_images": 6,
+      "categories": [],
+      "queries": [
+        "Åhléns Sundsvall",
+        "Stora torget Sundsvall östra",
+        "Stora torget Sundsvall",
+        "Stenstan Sundsvall Stora torget"
+      ],
+      "must_contain_any": ["åhlén", "ahlén", "ahlen", "stora torget", "torggatan", "stenstan"],
+      "prefer_keywords": ["åhlén", "ahlen", "stora torget", "sundsvall", "östra", "east", "torggatan"],
+      "exclude_keywords": ["karta", "map", "ritning", "plan", "stockholm", "göteborg"]
+    }
+  ]
+}

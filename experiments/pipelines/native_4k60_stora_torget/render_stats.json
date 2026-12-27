@@ -1,0 +1,13 @@
+{
+  "mode": "render",
+  "frames": 240,
+  "fps": 60,
+  "res": "3840x2160",
+  "samples": 8,
+  "bare_trees": 87,
+  "build_s": 0.15,
+  "render_s": 246.42,
+  "sec_per_frame": 1.027,
+  "vram": "3738 MiB, 12282 MiB",
+  "mp4_mb": 23.47
+}

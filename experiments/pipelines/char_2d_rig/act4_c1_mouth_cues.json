@@ -1,0 +1,18 @@
+{
+  "metadata": {
+    "soundFile": "/run/media/simon/Dunderdisken/Programmering/Anime/projects/002_sundsvall_future/audio/voices/act4_c1_welcome.wav",
+    "duration": 1.60
+  },
+  "mouthCues": [
+    { "start": 0.00, "end": 0.04, "value": "X" },
+    { "start": 0.04, "end": 0.28, "value": "B" },
+    { "start": 0.28, "end": 0.35, "value": "C" },
+    { "start": 0.35, "end": 0.56, "value": "B" },
+    { "start": 0.56, "end": 1.12, "value": "X" },
+    { "start": 1.12, "end": 1.25, "value": "A" },
+    { "start": 1.25, "end": 1.30, "value": "C" },
+    { "start": 1.30, "end": 1.41, "value": "B" },
+    { "start": 1.41, "end": 1.55, "value": "F" },
+    { "start": 1.55, "end": 1.60, "value": "X" }
+  ]
+}

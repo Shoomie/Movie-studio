@@ -1,0 +1,166 @@
+# ==============================================================================
+# Anime Production Pipeline .gitignore
+# Track: scripts, configs, JSON manifests, docs, research, small templates
+# Ignore: heavy renders, frames, Blender backups, caches, virtualenvs, secrets
+# ==============================================================================
+
+# ------------------------------------------------------------------------------
+# Rendered outputs & heavy media
+# ------------------------------------------------------------------------------
+renders/previews/**
+renders/contact_sheets/**
+renders/frames/**
+renders/finals/**
+!renders/**/.gitkeep
+!renders/**/README.md
+!renders/**/manifest.json
+
+# Common rendered image sequences & video deliverables
+*.exr
+*.hdr
+*.mp4
+*.mkv
+*.mov
+*.webm
+*.avi
+*.prores
+*.gif
+
+# Heavy lossless audio masters (keep small metadata/manifests)
+*.wav
+*.flac
+*.aiff
+*.aif
+assets/audio/**/*.mp3
+assets/audio/**/*.ogg
+
+# Large texture/source art binaries (sync via Drive / LFS if needed later)
+*.psd
+*.psb
+*.kra
+*.xcf
+*.tiff
+*.tif
+*.raw
+
+# ------------------------------------------------------------------------------
+# Blender backups, temp & autosaves
+# ------------------------------------------------------------------------------
+*.blend1
+*.blend2
+*.blend3
+*.blend@
+*.bphys
+*.abc
+*.vdb
+*.usd
+*.usda
+*.usdc
+*.usdz
+**/blendcache_*/
+**/.blender/
+
+# Ignore heavy production .blend files in scenes/assets (keep templates/manifests if small)
+# Remove or narrow these lines if you adopt Git LFS for .blend files later.
+scenes/**/*.blend
+assets/**/*.blend
+!scenes/templates/*.blend
+
+# ------------------------------------------------------------------------------
+# Python / tooling / virtualenvs
+# ------------------------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+venv/
+env/
+.uv/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# ------------------------------------------------------------------------------
+# Node / misc build artifacts
+# ------------------------------------------------------------------------------
+node_modules/
+dist/
+build/
+
+# ------------------------------------------------------------------------------
+# Colab / Jupyter checkpoints
+# ------------------------------------------------------------------------------
+.ipynb_checkpoints/
+*-checkpoint.ipynb
+
+# ------------------------------------------------------------------------------
+# Secrets, credentials & environment files
+# ------------------------------------------------------------------------------
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+credentials.json
+token.json
+client_secret*.json
+rclone.conf
+
+# ------------------------------------------------------------------------------
+# OS / editor noise & logs
+# ------------------------------------------------------------------------------
+.DS_Store
+Thumbs.db
+desktop.ini
+*~
+*.swp
+*.swo
+*.log
+*.tmp
+tmp/
+cache/
+
+# ------------------------------------------------------------------------------
+# Cloned third-party tool repos & binaries (document how to install instead)
+# ------------------------------------------------------------------------------
+experiments/tools/
+experiments/PixRenderer/
+experiments/sundsvall_scene/
+
+# ------------------------------------------------------------------------------
+# Local place data, fetched reference photos, GIS dumps & generated outputs
+# ------------------------------------------------------------------------------
+projects/
+shared/style_anchors/
+shared/sfx_library/
+*.blend
+*.npz
+*.glb
+*.gltf
+*.spz
+*.obj
+*.fbx
+*.safetensors
+*.pt
+*.pth
+*.onnx
+*.png
+*.jpg
+*.jpeg
+*.webp
+**/out/
+**/output/
+**/outputs/
+**/renders/
+**/frames/
+**/refs/
+**/data/
+**/storm_pan*_frames/
+**/warp_ripples/
+**/warp_fountain/
+**/warp_flags/
+**/signs/
+gis_alignment.json

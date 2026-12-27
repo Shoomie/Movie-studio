@@ -1,0 +1,23 @@
+{
+  "provider": "google-gemini-api",
+  "model": "gemini-3.8-flash-tts",
+  "voices": {
+    "elderly_japanese_mentor": {
+      "voice_id": "voice_iq9hobpep8c2",
+      "display_name": "Empathetic Elderly Japanese Mentor",
+      "language_code": "ja-JP",
+      "gender": "male",
+      "persona_prompt": "A deeply empathetic, warm-hearted elderly Japanese man in his late 60s with a gently weathered, comforting baritone voice, speaking with quiet wisdom, heartfelt encouragement, and tender paternal warmth like a beloved Studio Ghibli mentor.",
+      "first_used_in": "001_harnosand_future",
+      "legacy_voice_id": "voice_y8xg9sdlr8y4"
+    },
+    "emotional_japanese_wife": {
+      "voice_id": "voice_yhj2cn8mf0lf",
+      "display_name": "Sincere Emotional Japanese Woman",
+      "language_code": "ja-JP",
+      "gender": "female",
+      "persona_prompt": "A sincere, emotionally expressive Japanese woman in her early 30s with a warm, natural, vulnerable voice capable of conveying both quiet heartbreak and gentle, loving tenderness like a dramatic Japanese anime film heroine.",
+      "first_used_in": "001_harnosand_future"
+    }
+  }
+}

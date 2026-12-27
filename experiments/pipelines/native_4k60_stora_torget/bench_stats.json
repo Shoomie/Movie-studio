@@ -1,0 +1,12 @@
+{
+  "mode": "bench",
+  "res": "3840x2160",
+  "samples": 8,
+  "bench_s": [
+    2.397,
+    1.096
+  ],
+  "avg_s_per_frame": 1.746,
+  "est_240f_s": 419.1,
+  "vram": "3371 MiB, 12282 MiB"
+}

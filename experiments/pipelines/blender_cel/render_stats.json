@@ -1,0 +1,11 @@
+{
+  "blender_version": "5.3.1",
+  "engine": "BLENDER_EEVEE",
+  "resolution": "1280x720",
+  "samples": 20,
+  "frames_rendered": 96,
+  "build_seconds": 0.35,
+  "render_seconds": 46.685,
+  "seconds_per_frame": 0.486,
+  "only_keyframes": false
+}

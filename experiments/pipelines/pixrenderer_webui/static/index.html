@@ -1,0 +1,1354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sundsvall PixRenderer Studio</title>
+  <style>
+    :root {
+      --bg: #0c0f14;
+      --bg-elev: #121720;
+      --panel: #161c27;
+      --card: #1c2432;
+      --card-hover: #222c3d;
+      --border: #2a3549;
+      --border-soft: #1f2838;
+      --text: #eef2f8;
+      --muted: #93a1b8;
+      --dim: #64728a;
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.16);
+      --cyan: #38bdf8;
+      --cyan-soft: rgba(56, 189, 248, 0.14);
+      --green: #34d399;
+      --green-soft: rgba(52, 211, 153, 0.14);
+      --red: #f87171;
+      --red-soft: rgba(248, 113, 113, 0.14);
+      --radius: 10px;
+      --radius-sm: 7px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; background: var(--bg); color: var(--text); font-family: var(--sans); font-size: 13px; -webkit-font-smoothing: antialiased; }
+    button, input, select, textarea { font-family: inherit; font-size: inherit; color: inherit; }
+
+    /* Top Header */
+    .topbar {
+      height: 52px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      background: linear-gradient(180deg, #131822 0%, #0f131b 100%);
+      border-bottom: 1px solid var(--border-soft);
+      gap: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand-mark {
+      width: 28px; height: 28px; border-radius: 7px;
+      background: radial-gradient(circle at 30% 30%, #fbbf24, #d97706 58%, #0f172a 100%);
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      display: grid; place-items: center;
+      font-weight: 800; font-size: 13px; color: #0c0f14; letter-spacing: -0.04em;
+      flex-shrink: 0;
+    }
+    .brand-title { font-weight: 650; font-size: 14px; letter-spacing: -0.01em; white-space: nowrap; }
+    .brand-sub { color: var(--dim); font-size: 11px; white-space: nowrap; }
+
+    .topbar-center { display: flex; align-items: center; gap: 8px; }
+    .seg-toggle {
+      display: inline-flex;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .seg-toggle button {
+      border: none; background: transparent; color: var(--muted);
+      padding: 5px 11px; border-radius: 6px; cursor: pointer; font-weight: 550; font-size: 12px;
+      transition: all 0.14s ease;
+    }
+    .seg-toggle button:hover { color: var(--text); }
+    .seg-toggle button.active { background: var(--card-hover); color: var(--text); box-shadow: inset 0 0 0 1px var(--border); }
+
+    .topbar-right { display: flex; align-items: center; gap: 8px; }
+    .status-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 10px; border-radius: 999px;
+      background: var(--panel); border: 1px solid var(--border);
+      font-size: 11px; color: var(--muted); white-space: nowrap;
+    }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 8px rgba(52,211,153,0.6); }
+    .dot.busy { background: var(--amber); box-shadow: 0 0 8px rgba(245,158,11,0.7); animation: pulse 1.2s infinite; }
+    .dot.warn { background: var(--red); }
+    @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.4; } }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 7px 12px; border-radius: var(--radius-sm);
+      border: 1px solid var(--border); background: var(--card); color: var(--text);
+      cursor: pointer; font-weight: 550; font-size: 12px; transition: all 0.14s ease;
+      white-space: nowrap;
+    }
+    .btn:hover:not(:disabled) { background: var(--card-hover); border-color: #3a4963; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary {
+      background: linear-gradient(180deg, #f59e0b 0%, #d97706 100%);
+      border-color: rgba(251, 191, 36, 0.5);
+      color: #0c0f14; font-weight: 700;
+    }
+    .btn-primary:hover:not(:disabled) { filter: brightness(1.08); background: linear-gradient(180deg, #fbbf24 0%, #d97706 100%); }
+    .btn-danger {
+      background: var(--red-soft); border-color: rgba(248, 113, 113, 0.45); color: #fecaca; font-weight: 650;
+    }
+    .btn-cyan {
+      background: var(--cyan-soft); border-color: rgba(56, 189, 248, 0.4); color: #bae6fd; font-weight: 600;
+    }
+    .btn-sm { padding: 5px 9px; font-size: 11px; }
+    .btn-icon { width: 30px; height: 30px; padding: 0; }
+
+    /* Main Workspace Layout */
+    .workspace {
+      display: grid;
+      grid-template-columns: 1fr 372px;
+      height: calc(100vh - 52px);
+      overflow: hidden;
+    }
+
+    /* Left/Center Monitor Stage */
+    .stage {
+      display: flex;
+      flex-direction: column;
+      padding: 14px 16px;
+      gap: 12px;
+      overflow-y: auto;
+      min-width: 0;
+    }
+
+    /* Dual Video Container */
+    .viewer-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      flex: 1;
+      min-height: 360px;
+      max-height: calc(100vh - 235px);
+    }
+    .monitor-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      background: #07090d;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      min-height: 0;
+    }
+    .monitor-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 7px 11px;
+      background: rgba(18, 23, 32, 0.92);
+      border-bottom: 1px solid var(--border-soft);
+      font-size: 11px;
+      gap: 8px;
+    }
+    .monitor-label { display: flex; align-items: center; gap: 7px; font-weight: 650; letter-spacing: 0.02em; text-transform: uppercase; font-size: 10.5px; }
+    .tag {
+      padding: 2px 6px; border-radius: 4px; font-size: 10px; font-weight: 600; font-family: var(--mono);
+      background: var(--card); color: var(--muted); border: 1px solid var(--border-soft);
+    }
+    .tag-blue { background: var(--cyan-soft); color: #7dd3fc; border-color: rgba(56,189,248,0.28); }
+    .tag-amber { background: var(--amber-soft); color: #fcd34d; border-color: rgba(245,158,11,0.3); }
+    .tag-green { background: var(--green-soft); color: #6ee7b7; border-color: rgba(52,211,153,0.3); }
+    .monitor-file { color: var(--dim); font-family: var(--mono); font-size: 10.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    .video-wrap {
+      position: relative;
+      flex: 1;
+      display: grid;
+      place-items: center;
+      background: #05070a;
+      overflow: hidden;
+      min-height: 220px;
+    }
+    .video-wrap video {
+      width: 100%; height: 100%; object-fit: contain; display: block; background: #05070a;
+    }
+    .empty-overlay {
+      position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      color: var(--dim); gap: 6px; pointer-events: none; font-size: 12px;
+    }
+
+    /* Split Wipe Overlay Mode */
+    .wipe-stage {
+      display: none;
+      position: relative;
+      flex: 1;
+      min-height: 360px;
+      max-height: calc(100vh - 235px);
+      background: #05070a;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      user-select: none;
+    }
+    .wipe-stage video {
+      position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none;
+    }
+    .wipe-right-clip {
+      position: absolute; inset: 0; overflow: hidden; clip-path: inset(0 0 0 50%);
+    }
+    .wipe-handle {
+      position: absolute; top: 0; bottom: 0; left: 50%; width: 2px;
+      background: var(--amber); box-shadow: 0 0 12px rgba(245,158,11,0.8);
+      cursor: ew-resize; z-index: 5;
+    }
+    .wipe-knob {
+      position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      width: 30px; height: 30px; border-radius: 50%;
+      background: var(--amber); color: #0c0f14; font-weight: 800;
+      display: grid; place-items: center; font-size: 12px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.65);
+    }
+    .wipe-badge {
+      position: absolute; top: 10px; z-index: 4; padding: 4px 8px; border-radius: 5px;
+      background: rgba(12,15,20,0.8); border: 1px solid var(--border); font-size: 10.5px; font-weight: 600;
+      backdrop-filter: blur(6px);
+    }
+    .wipe-badge.left { left: 10px; color: #7dd3fc; }
+    .wipe-badge.right { right: 10px; color: #fcd34d; }
+
+    body.mode-wipe .viewer-grid { display: none; }
+    body.mode-wipe .wipe-stage { display: block; }
+
+    /* Shared Transport Bar */
+    .transport {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      padding: 11px 14px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+    .transport-row { display: flex; align-items: center; gap: 8px; }
+    .scrubber {
+      flex: 1;
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      border-radius: 999px;
+      background: #273245;
+      outline: none;
+      cursor: pointer;
+    }
+    .scrubber::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px; height: 14px; border-radius: 50%;
+      background: var(--amber); border: 2px solid #0c0f14;
+      box-shadow: 0 0 8px rgba(245,158,11,0.6);
+    }
+    .tc {
+      font-family: var(--mono); font-size: 11.5px; color: var(--text);
+      min-width: 145px; text-align: right; white-space: nowrap;
+    }
+    .tc span { color: var(--dim); }
+
+    /* Scene Meta Strip below transport */
+    .scene-strip {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      background: var(--bg-elev);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius);
+    }
+    .ref-mini {
+      width: 92px; height: 52px; border-radius: 6px; overflow: hidden;
+      background: #07090d; border: 1px solid var(--border); flex-shrink: 0;
+    }
+    .ref-mini img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .meta-lines { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+    .meta-title { font-size: 11.5px; font-weight: 600; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .meta-sub { font-size: 11px; color: var(--dim); font-family: var(--mono); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    /* Right Parameter Rail */
+    .rail {
+      background: var(--bg-elev);
+      border-left: 1px solid var(--border-soft);
+      overflow-y: auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .section {
+      background: var(--panel);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius);
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .section-title {
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted);
+    }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field label { font-size: 11px; color: var(--muted); display: flex; align-items: center; justify-content: space-between; }
+    select, input[type="text"], input[type="number"], textarea {
+      width: 100%; background: var(--bg); border: 1px solid var(--border);
+      border-radius: var(--radius-sm); padding: 6px 8px; outline: none; font-size: 12px;
+      transition: border-color 0.14s;
+    }
+    select:focus, input:focus, textarea:focus { border-color: var(--cyan); }
+    textarea { resize: vertical; min-height: 76px; line-height: 1.42; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .row-inline { display: flex; align-items: center; gap: 6px; }
+
+    /* Strength Slider + Live Plain-English Badge */
+    .strength-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .strength-val { font-family: var(--mono); font-size: 14px; font-weight: 700; color: var(--text); }
+    .strength-badge {
+      padding: 2px 8px; border-radius: 999px; font-size: 10.5px; font-weight: 650;
+      background: var(--green-soft); color: #6ee7b7; border: 1px solid rgba(52,211,153,0.35);
+    }
+    .strength-badge.draft { background: var(--cyan-soft); color: #7dd3fc; border-color: rgba(56,189,248,0.35); }
+    .strength-badge.balance { background: var(--amber-soft); color: #fcd34d; border-color: rgba(245,158,11,0.35); }
+    .strength-badge.strict { background: var(--green-soft); color: #6ee7b7; border-color: rgba(52,211,153,0.35); }
+
+    .range-slider {
+      width: 100%; -webkit-appearance: none; appearance: none; height: 6px; border-radius: 999px;
+      background: linear-gradient(90deg, #38bdf8 0%, #f59e0b 45%, #34d399 100%);
+      cursor: pointer;
+    }
+    .range-slider::-webkit-slider-thumb {
+      -webkit-appearance: none; width: 16px; height: 16px; border-radius: 50%;
+      background: #fff; border: 2px solid #0c0f14; box-shadow: 0 2px 8px rgba(0,0,0,0.6);
+    }
+    .scale-ticks { display: flex; justify-content: space-between; font-size: 9.5px; color: var(--dim); font-family: var(--mono); }
+
+    /* Max frames chips */
+    .chips { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+    .chip {
+      padding: 5px 0; border-radius: 6px; border: 1px solid var(--border); background: var(--bg);
+      color: var(--muted); font-family: var(--mono); font-size: 11px; cursor: pointer; text-align: center;
+    }
+    .chip.active { background: var(--cyan-soft); border-color: rgba(56,189,248,0.55); color: #e0f2fe; font-weight: 700; }
+
+    /* Toggle pills */
+    .switch-row { display: flex; gap: 10px; }
+    .switch-pill {
+      flex: 1; display: flex; align-items: center; justify-content: space-between;
+      padding: 6px 9px; border-radius: 7px; background: var(--bg); border: 1px solid var(--border);
+      cursor: pointer; font-size: 11.5px; color: var(--muted);
+    }
+    .switch-pill input { accent-color: var(--amber); cursor: pointer; }
+
+    /* Style Preview Box in Rail */
+    .style-preview {
+      display: flex; align-items: center; gap: 9px;
+      padding: 6px; border-radius: 7px; background: var(--bg); border: 1px solid var(--border-soft);
+    }
+    .style-thumb { width: 72px; height: 42px; border-radius: 5px; object-fit: cover; background: #07090d; flex-shrink: 0; }
+    .style-info { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+    .style-name { font-size: 11px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .style-kind { font-size: 10px; color: var(--dim); font-family: var(--mono); }
+
+    /* Progress & Logs */
+    .progress-bar { height: 7px; background: var(--bg); border-radius: 999px; overflow: hidden; border: 1px solid var(--border-soft); }
+    .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--cyan), var(--amber)); transition: width 0.25s ease; }
+    .metrics-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .metric { background: var(--bg); border: 1px solid var(--border-soft); border-radius: 6px; padding: 6px 7px; text-align: center; }
+    .metric-val { font-family: var(--mono); font-size: 12px; font-weight: 700; color: var(--text); }
+    .metric-lbl { font-size: 9.5px; color: var(--dim); text-transform: uppercase; letter-spacing: 0.04em; margin-top: 1px; }
+    details.logs summary { cursor: pointer; font-size: 11px; color: var(--muted); user-select: none; padding: 2px 0; }
+    .log-box {
+      margin-top: 6px; background: #070a0f; border: 1px solid var(--border-soft); border-radius: 6px;
+      padding: 8px; font-family: var(--mono); font-size: 10.5px; color: #9fb0c8;
+      max-height: 150px; overflow-y: auto; white-space: pre-wrap; word-break: break-word; line-height: 1.4;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      display: none; position: fixed; inset: 0; background: rgba(5,7,11,0.78);
+      backdrop-filter: blur(5px); z-index: 50; place-items: center; padding: 20px;
+    }
+    .modal-backdrop.open { display: grid; }
+    .modal {
+      width: min(760px, 100%); max-height: 90vh; overflow-y: auto;
+      background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+      box-shadow: 0 24px 64px rgba(0,0,0,0.65); display: flex; flex-direction: column;
+    }
+    .modal-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 13px 16px; border-bottom: 1px solid var(--border-soft);
+    }
+    .modal-head h2 { font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .modal-body { padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+    .modal-frames { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .frame-box {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 8px; overflow: hidden;
+      display: flex; flex-direction: column;
+    }
+    .frame-box-head { padding: 6px 9px; font-size: 10.5px; color: var(--muted); border-bottom: 1px solid var(--border-soft); display: flex; justify-content: space-between; }
+    .frame-box img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; background: #05070a; }
+    .dropzone {
+      border: 2px dashed var(--border); border-radius: 9px; padding: 18px;
+      text-align: center; background: var(--bg); color: var(--muted); cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .dropzone.dragover { border-color: var(--amber); background: var(--amber-soft); color: var(--text); }
+    .dropzone strong { color: var(--text); display: block; margin-bottom: 3px; }
+
+    /* Toast */
+    .toast {
+      position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%) translateY(18px);
+      background: #1d2534; border: 1px solid var(--border); color: var(--text);
+      padding: 8px 14px; border-radius: 8px; font-size: 12px; opacity: 0; pointer-events: none;
+      transition: all 0.2s ease; z-index: 80; box-shadow: 0 12px 32px rgba(0,0,0,0.5);
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* Pop-out Fullscreen Monitor 2 Mode */
+    body.popout { overflow: hidden; background: #000; }
+    body.popout .topbar, body.popout .rail, body.popout .transport, body.popout .scene-strip, body.popout .wipe-stage { display: none !important; }
+    body.popout .workspace { display: block; height: 100vh; }
+    body.popout .stage { padding: 0; height: 100vh; gap: 0; }
+    body.popout .viewer-grid { display: block; height: 100vh; max-height: none; }
+    body.popout .monitor-card.left-monitor { display: none; }
+    body.popout .monitor-card.right-monitor { height: 100vh; border: none; border-radius: 0; }
+    body.popout .monitor-head {
+      position: absolute; top: 0; left: 0; right: 0; z-index: 10;
+      opacity: 0; transition: opacity 0.2s; background: linear-gradient(180deg, rgba(0,0,0,0.78), transparent); border: none;
+    }
+    body.popout .monitor-card.right-monitor:hover .monitor-head { opacity: 1; }
+    body.popout video { object-fit: contain; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">SP</div>
+      <div>
+        <div class="brand-title">Sundsvall PixRenderer Studio</div>
+        <div class="brand-sub">Dual-Monitor Neural Look-Dev Console</div>
+      </div>
+    </div>
+
+    <div class="topbar-center">
+      <div class="seg-toggle" role="group" aria-label="Comparison Mode">
+        <button id="btnModeSide" class="active" title="Side-by-Side dual viewer">Side-by-Side</button>
+        <button id="btnModeWipe" title="Interactive Split Wipe Overlay">Split Wipe Overlay</button>
+      </div>
+      <button id="btnPopout" class="btn btn-cyan" title="Open clean fullscreen PixRenderer output for Monitor 2">
+        ↗ Pop-out Right Monitor
+      </button>
+    </div>
+
+    <div class="topbar-right">
+      <div class="status-pill" id="syncPill" title="Polling /api/state for Blender Add-on pushes">
+        <span class="dot" id="syncDot"></span>
+        <span id="syncText">Blender Bridge Ready</span>
+      </div>
+      <button id="btnRefresh" class="btn btn-sm" title="Rescan workspace assets">↻ Assets</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- Left / Center Stage -->
+    <section class="stage">
+      <!-- Side-by-Side Dual Viewer -->
+      <div class="viewer-grid">
+        <div class="monitor-card left-monitor">
+          <div class="monitor-head">
+            <div class="monitor-label">
+              <span class="tag tag-blue">INPUT</span>
+              <span>Blender / 3D Structure</span>
+            </div>
+            <span class="monitor-file" id="leftFileLabel">—</span>
+          </div>
+          <div class="video-wrap">
+            <video id="vidLeft" muted playsinline preload="auto"></video>
+            <div class="empty-overlay" id="leftEmpty">No structure video selected</div>
+          </div>
+        </div>
+
+        <div class="monitor-card right-monitor">
+          <div class="monitor-head">
+            <div class="monitor-label">
+              <span class="tag tag-amber">OUTPUT</span>
+              <span>PixRenderer Output</span>
+            </div>
+            <span class="monitor-file" id="rightFileLabel">—</span>
+          </div>
+          <div class="video-wrap">
+            <video id="vidRight" muted playsinline preload="auto"></video>
+            <div class="empty-overlay" id="rightEmpty">No PixRenderer output yet</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Split Wipe Overlay Viewer -->
+      <div class="wipe-stage" id="wipeStage">
+        <span class="wipe-badge left">3D Structure (Left)</span>
+        <span class="wipe-badge right">PixRenderer Output (Right)</span>
+        <video id="wipeLeft" muted playsinline preload="auto"></video>
+        <div class="wipe-right-clip" id="wipeClip">
+          <video id="wipeRight" muted playsinline preload="auto"></video>
+        </div>
+        <div class="wipe-handle" id="wipeHandle"><div class="wipe-knob">↔</div></div>
+      </div>
+
+      <!-- Shared Synchronized Transport -->
+      <div class="transport">
+        <div class="transport-row">
+          <button id="btnReset" class="btn btn-icon" title="Jump to Frame 0">⏮</button>
+          <button id="btnPrev" class="btn btn-icon" title="Step back 1 frame (←)">◀</button>
+          <button id="btnPlay" class="btn btn-primary" style="min-width: 90px;">▶ Play</button>
+          <button id="btnNext" class="btn btn-icon" title="Step forward 1 frame (→)">▶|</button>
+          <input id="scrubber" class="scrubber" type="range" min="0" max="1" step="0.001" value="0" />
+          <div class="tc" id="timecode">F000 / 000 <span>· 0.00s</span></div>
+        </div>
+        <div class="transport-row" style="justify-content: space-between; font-size: 11px; color: var(--muted);">
+          <div class="row-inline" style="gap: 10px;">
+            <label class="row-inline" style="cursor: pointer;"><input id="chkLoop" type="checkbox" checked style="accent-color: var(--amber);" /> Loop</label>
+            <label class="row-inline">Speed
+              <select id="selSpeed" style="width: auto; padding: 3px 6px; font-size: 11px;">
+                <option value="0.5">0.5×</option>
+                <option value="1" selected>1.0×</option>
+                <option value="1.5">1.5×</option>
+                <option value="2">2.0×</option>
+              </select>
+            </label>
+            <span class="tag">24 fps</span>
+            <span style="color: var(--dim);">Space: Play/Pause · ←/→: Step Frame</span>
+          </div>
+          <div class="row-inline">
+            <span id="popoutStatus" style="color: var(--dim);">Monitor 2: closed</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Active Scene Strip -->
+      <div class="scene-strip">
+        <div class="ref-mini"><img id="stripRefImg" alt="Reference thumbnail" /></div>
+        <div class="meta-lines">
+          <div class="meta-title" id="stripTitle">Stora Torget — Sundsvall Future</div>
+          <div class="meta-sub" id="stripPaths">blend: —</div>
+        </div>
+        <div class="row-inline">
+          <span class="tag tag-green" id="stripModeBadge">REF IMAGE</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Parameter Rail -->
+    <aside class="rail">
+      <!-- Render Mode & Assets -->
+      <div class="section">
+        <div class="section-title">
+          <span>Look-Dev Mode</span>
+          <span id="apiKeyTag" class="tag">NB3 Manual</span>
+        </div>
+        <div class="seg-toggle" style="width: 100%; display: grid; grid-template-columns: 1fr 1fr;">
+          <button id="btnLookRef" class="active">Reference Image</button>
+          <button id="btnLookFirst">First Frame Lock</button>
+        </div>
+
+        <div class="field">
+          <label for="selStructure">Source 3D Video (Structure)</label>
+          <select id="selStructure"></select>
+        </div>
+        <div class="field">
+          <label for="selRendered">Comparison Output Video</label>
+          <select id="selRendered"></select>
+        </div>
+        <div class="field">
+          <label for="selStyle">
+            <span id="lblStyle">Style Reference Image</span>
+          </label>
+          <select id="selStyle"></select>
+        </div>
+        <div class="style-preview">
+          <img id="railStyleThumb" class="style-thumb" alt="Style preview" />
+          <div class="style-info">
+            <div class="style-name" id="railStyleName">None selected</div>
+            <div class="style-kind" id="railStyleKind">--reference-image</div>
+          </div>
+        </div>
+
+        <button id="btnNanoModal" class="btn btn-cyan" style="width: 100%;">
+          ✦ Lock Style with Nano Banana 3
+        </button>
+      </div>
+
+      <!-- Strength & Sampling Parameters -->
+      <div class="section">
+        <div class="section-title">
+          <span>Geometry &amp; Timing</span>
+          <span class="tag">Wan2.2 bf16</span>
+        </div>
+
+        <div class="field">
+          <div class="strength-head">
+            <span style="font-size: 11px; color: var(--muted);">Strength</span>
+            <span id="strengthBadge" class="strength-badge strict">0.85+ strict geometry</span>
+            <span id="strengthVal" class="strength-val">0.85</span>
+          </div>
+          <input id="rngStrength" class="range-slider" type="range" min="0.25" max="1.00" step="0.01" value="0.85" />
+          <div class="scale-ticks"><span>0.25 remix</span><span>0.55 balance</span><span>0.85 strict</span><span>1.00</span></div>
+        </div>
+
+        <div class="field">
+          <label>Max Frames</label>
+          <div class="chips" id="frameChips">
+            <button class="chip" data-frames="24">24</button>
+            <button class="chip" data-frames="48">48</button>
+            <button class="chip active" data-frames="72">72</button>
+            <button class="chip" data-frames="96">96</button>
+            <button class="chip" data-frames="120">120</button>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="inpSeed">Seed</label>
+            <div class="row-inline">
+              <input id="inpSeed" type="number" value="7" min="0" max="99999999" />
+              <button id="btnRandSeed" class="btn btn-icon" title="Randomize seed">🎲</button>
+            </div>
+          </div>
+          <div class="field">
+            <label>Flags</label>
+            <div class="switch-row">
+              <label class="switch-pill" title="Enable --fast mode"><span>--fast</span><input id="chkFast" type="checkbox" /></label>
+              <label class="switch-pill" title="Enable --crop mode"><span>--crop</span><input id="chkCrop" type="checkbox" /></label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Prompt -->
+      <div class="section">
+        <div class="section-title">
+          <span>Prompt</span>
+          <select id="selPromptPreset" style="width: auto; max-width: 170px; padding: 2px 6px; font-size: 10.5px;">
+            <option value="">Load .txt preset…</option>
+          </select>
+        </div>
+        <textarea id="txtPrompt" placeholder="Describe the 1990s hand-inked cel-anime look, lighting, weather, and materials..."></textarea>
+      </div>
+
+      <!-- Render Action & Live Telemetry -->
+      <div class="section">
+        <div class="section-title">
+          <span>PixRenderer Queue</span>
+          <span id="jobStatusTag" class="tag">IDLE</span>
+        </div>
+        <button id="btnRender" class="btn btn-primary" style="width: 100%; padding: 10px 12px; font-size: 13px;">
+          ▶ Render with PixRenderer
+        </button>
+        <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+        <div class="metrics-grid">
+          <div class="metric">
+            <div class="metric-val" id="mFrames">0 / 0</div>
+            <div class="metric-lbl">Frames</div>
+          </div>
+          <div class="metric">
+            <div class="metric-val" id="mFps">—</div>
+            <div class="metric-lbl">Speed (FPS)</div>
+          </div>
+          <div class="metric">
+            <div class="metric-val" id="mVram">—</div>
+            <div class="metric-lbl">Peak VRAM</div>
+          </div>
+        </div>
+        <details class="logs" id="logDrawer">
+          <summary>Live Render Log</summary>
+          <pre class="log-box" id="logBox">Ready. Click "Render with PixRenderer" to start a low-VRAM job on the RTX 4070.</pre>
+        </details>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Nano Banana 3 Style Lock Modal -->
+  <div class="modal-backdrop" id="nanoModal" role="dialog" aria-modal="true" aria-labelledby="nanoModalTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="nanoModalTitle">✦ Lock Style with Nano Banana 3 (Frame 0 Overpaint)</h2>
+        <button id="btnCloseNano" class="btn btn-sm">✕ Close</button>
+      </div>
+      <div class="modal-body">
+        <div class="row-inline" style="justify-content: space-between; flex-wrap: wrap;">
+          <span id="nanoApiStatus" class="status-pill">Checking API status…</span>
+          <button id="btnNanoGenerate" class="btn btn-cyan btn-sm" style="display: none;">⚡ Auto-Generate via Gemini API</button>
+        </div>
+
+        <div class="modal-frames">
+          <div class="frame-box">
+            <div class="frame-box-head"><span>Extracted Frame 0 (Structure)</span><a id="dlFrame0" href="#" download style="color: var(--cyan); text-decoration: none;">Download PNG</a></div>
+            <img id="nanoFrame0Img" alt="Extracted Frame 0" />
+          </div>
+          <div class="frame-box">
+            <div class="frame-box-head"><span>Style Reference Plate</span><span id="nanoRefName" style="color: var(--dim);">—</span></div>
+            <img id="nanoRefImg" alt="Reference plate" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="nanoPrompt">
+            <span>Copy-ready Nano Banana 3 Overpaint Prompt</span>
+            <button id="btnCopyNanoPrompt" class="btn btn-sm">Copy Prompt</button>
+          </label>
+          <textarea id="nanoPrompt" readonly style="min-height: 112px; font-family: var(--mono); font-size: 11px;"></textarea>
+        </div>
+
+        <div class="dropzone" id="nanoDropzone">
+          <strong>Drop finished overpainted Frame 0 here (PNG / JPG)</strong>
+          <span>or click to browse — immediately locks it in as <code>--first-frame</code></span>
+          <input id="nanoFileInput" type="file" accept="image/png,image/jpeg,image/webp" hidden />
+        </div>
+        <div id="nanoUploadResult" style="font-size: 11.5px; color: var(--green); display: none;"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const FPS = 24;
+    const isPopout = new URLSearchParams(window.location.search).get('view') === 'popout';
+    if (isPopout) document.body.classList.add('popout');
+
+    const syncChannel = ('BroadcastChannel' in window) ? new BroadcastChannel('sundsvall_pix_sync') : null;
+
+    const el = (id) => document.getElementById(id);
+    const vidLeft = el('vidLeft');
+    const vidRight = el('vidRight');
+    const wipeLeft = el('wipeLeft');
+    const wipeRight = el('wipeRight');
+
+    let assets = { videos: [], images: [], prompts: [], blends: [] };
+    let appState = {
+      revision: 0,
+      structure_video: '',
+      rendered_video: '',
+      reference_image: '',
+      frame0_image: '',
+      blend_path: '',
+      prompt_path: '',
+      prompt_text: '',
+      mode: 'reference-image',
+      gemini_api_configured: false,
+    };
+    let maxFrames = 72;
+    let isPlaying = false;
+    let isScrubbing = false;
+    let jobActive = false;
+    let popoutWin = null;
+    let lastJobStatus = 'idle';
+
+    function showToast(msg, ms = 2600) {
+      const t = el('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => t.classList.remove('show'), ms);
+    }
+
+    function mediaUrl(p) {
+      if (!p) return '';
+      return '/media?path=' + encodeURIComponent(p);
+    }
+
+    function baseName(p) {
+      if (!p) return '—';
+      const parts = p.split('/');
+      return parts[parts.length - 1];
+    }
+
+    function strengthDescriptor(v) {
+      if (v < 0.45) return { text: 'rough draft · loose', cls: 'draft' };
+      if (v < 0.70) return { text: 'creative balance', cls: 'balance' };
+      if (v < 0.85) return { text: 'guided structure', cls: 'balance' };
+      return { text: 'strict geometry', cls: 'strict' };
+    }
+
+    function updateStrengthUI() {
+      const v = parseFloat(el('rngStrength').value);
+      el('strengthVal').textContent = v.toFixed(2);
+      const d = strengthDescriptor(v);
+      const badge = el('strengthBadge');
+      badge.textContent = d.text;
+      badge.className = 'strength-badge ' + d.cls;
+    }
+
+    function updateModeUI(mode) {
+      appState.mode = mode === 'first-frame' ? 'first-frame' : 'reference-image';
+      const isFirst = appState.mode === 'first-frame';
+      el('btnLookRef').classList.toggle('active', !isFirst);
+      el('btnLookFirst').classList.toggle('active', isFirst);
+      el('lblStyle').textContent = isFirst ? 'Locked Frame 0 Image (--first-frame)' : 'Style Reference Image (--reference-image)';
+      el('railStyleKind').textContent = isFirst ? '--first-frame' : '--reference-image';
+      el('stripModeBadge').textContent = isFirst ? 'FIRST FRAME LOCK' : 'REF IMAGE';
+      el('stripModeBadge').className = isFirst ? 'tag tag-amber' : 'tag tag-green';
+      const chosen = isFirst ? (appState.frame0_image || el('selStyle').value) : (appState.reference_image || el('selStyle').value);
+      if (chosen) {
+        el('selStyle').value = chosen;
+        updateStyleThumb(chosen);
+      }
+    }
+
+    function updateStyleThumb(path) {
+      if (path) {
+        el('railStyleThumb').src = mediaUrl(path);
+        el('railStyleName').textContent = baseName(path);
+        el('stripRefImg').src = mediaUrl(path);
+      } else {
+        el('railStyleThumb').removeAttribute('src');
+        el('railStyleName').textContent = 'None selected';
+      }
+    }
+
+    function populateSelect(selectEl, items, selectedPath, emptyLabel = '— None —') {
+      const prev = selectedPath || selectEl.value;
+      selectEl.innerHTML = '';
+      const opt0 = document.createElement('option');
+      opt0.value = '';
+      opt0.textContent = emptyLabel;
+      selectEl.appendChild(opt0);
+      for (const item of items) {
+        const opt = document.createElement('option');
+        opt.value = item.path;
+        opt.textContent = `${item.name}  (${item.folder.split('/').slice(-2).join('/')})`;
+        selectEl.appendChild(opt);
+      }
+      if (prev && items.some(i => i.path === prev)) {
+        selectEl.value = prev;
+      }
+    }
+
+    function setVideoSrc(videoEl, wipeEl, labelEl, emptyEl, path) {
+      const url = mediaUrl(path);
+      const cur = videoEl.getAttribute('data-path') || '';
+      if (cur === path) return;
+      videoEl.setAttribute('data-path', path || '');
+      if (labelEl) labelEl.textContent = baseName(path);
+      if (emptyEl) emptyEl.style.display = path ? 'none' : 'flex';
+      if (url) {
+        videoEl.src = url;
+        videoEl.load();
+        if (wipeEl) { wipeEl.src = url; wipeEl.load(); }
+      } else {
+        videoEl.removeAttribute('src');
+        videoEl.load();
+        if (wipeEl) { wipeEl.removeAttribute('src'); wipeEl.load(); }
+      }
+    }
+
+    function allVideos() {
+      return [vidLeft, vidRight, wipeLeft, wipeRight];
+    }
+
+    function masterVideo() {
+      if (vidLeft.duration && isFinite(vidLeft.duration)) return vidLeft;
+      if (vidRight.duration && isFinite(vidRight.duration)) return vidRight;
+      return vidLeft;
+    }
+
+    function maxDuration() {
+      const dl = (vidLeft.duration && isFinite(vidLeft.duration)) ? vidLeft.duration : 0;
+      const dr = (vidRight.duration && isFinite(vidRight.duration)) ? vidRight.duration : 0;
+      return Math.max(dl, dr, 0);
+    }
+
+    function broadcastSync(payload) {
+      if (!syncChannel || isPopout) return;
+      syncChannel.postMessage(payload);
+    }
+
+    function seekAll(timeSec) {
+      const t = Math.max(0, Math.min(maxDuration() || 9999, timeSec));
+      for (const v of allVideos()) {
+        if (!v.getAttribute('data-path') && v !== wipeLeft && v !== wipeRight) continue;
+        if (!v.src) continue;
+        const cap = (v.duration && isFinite(v.duration)) ? Math.min(t, Math.max(0, v.duration - 0.01)) : t;
+        if (Math.abs(v.currentTime - cap) > 0.02) {
+          try { v.currentTime = cap; } catch (_) {}
+        }
+      }
+      updateTimecodeUI(t);
+      broadcastSync({ type: 'seek', time: t });
+    }
+
+    function updateTimecodeUI(t) {
+      const dur = maxDuration();
+      const frame = Math.round(t * FPS);
+      const totalFrames = Math.round(dur * FPS);
+      el('timecode').innerHTML = `F${String(frame).padStart(3, '0')} / ${String(totalFrames).padStart(3, '0')} <span>· ${t.toFixed(2)}s</span>`;
+      if (!isScrubbing && dur > 0) {
+        el('scrubber').value = (t / dur).toFixed(4);
+      }
+    }
+
+    function setPlaying(play) {
+      isPlaying = play;
+      const rate = parseFloat(el('selSpeed').value) || 1;
+      for (const v of allVideos()) {
+        if (!v.src) continue;
+        v.playbackRate = rate;
+        if (play) {
+          v.play().catch(() => {});
+        } else {
+          v.pause();
+        }
+      }
+      el('btnPlay').textContent = play ? '⏸ Pause' : '▶ Play';
+      broadcastSync({ type: 'playState', playing: play, time: masterVideo().currentTime || 0, rate });
+    }
+
+    function tickLoop() {
+      if (isPlaying && !isPopout) {
+        const mv = masterVideo();
+        const t = mv.currentTime || 0;
+        const dur = maxDuration();
+        if (dur > 0 && t >= dur - 0.04) {
+          if (el('chkLoop').checked) {
+            seekAll(0);
+            for (const v of allVideos()) { if (v.src) v.play().catch(() => {}); }
+          } else {
+            setPlaying(false);
+          }
+        } else {
+          // Gently keep right video locked to left
+          for (const v of [vidRight, wipeLeft, wipeRight]) {
+            if (v.src && v.duration && t < v.duration && Math.abs(v.currentTime - t) > 0.12) {
+              try { v.currentTime = t; } catch (_) {}
+            }
+          }
+          updateTimecodeUI(t);
+        }
+      }
+      requestAnimationFrame(tickLoop);
+    }
+
+    function applyStateToUI(st, force = false) {
+      const revChanged = st.revision !== appState.revision;
+      appState = st;
+
+      el('apiKeyTag').textContent = st.gemini_api_configured ? 'NB3 API Ready' : 'NB3 Manual';
+      el('apiKeyTag').className = st.gemini_api_configured ? 'tag tag-green' : 'tag';
+
+      setVideoSrc(vidLeft, wipeLeft, el('leftFileLabel'), el('leftEmpty'), st.structure_video);
+      setVideoSrc(vidRight, wipeRight, el('rightFileLabel'), el('rightEmpty'), st.rendered_video);
+
+      if (isPopout) {
+        broadcastSync({ type: 'ping' });
+        return;
+      }
+
+      if (force || revChanged) {
+        if (st.structure_video) el('selStructure').value = st.structure_video;
+        if (st.rendered_video) el('selRendered').value = st.rendered_video;
+        updateModeUI(st.mode || 'reference-image');
+        const activeStyle = st.mode === 'first-frame' ? (st.frame0_image || st.reference_image) : (st.reference_image || st.frame0_image);
+        if (activeStyle) {
+          el('selStyle').value = activeStyle;
+          updateStyleThumb(activeStyle);
+        }
+        if (st.prompt_text && (force || !el('txtPrompt').value.trim() || st.source === 'blender_addon')) {
+          el('txtPrompt').value = st.prompt_text;
+        }
+        el('stripTitle').textContent = st.blend_path ? baseName(st.blend_path).replace(/\.blend$/i, '') : baseName(st.structure_video);
+        el('stripPaths').textContent = `blend: ${st.blend_path || '—'} · source: ${st.source || 'default'}`;
+
+        broadcastSync({ type: 'video', rendered_video: st.rendered_video });
+        if (revChanged && st.source === 'blender_addon') {
+          showToast('Scene updated from Blender Add-on!');
+        }
+      }
+    }
+
+    async function loadAssets() {
+      const res = await fetch('/api/assets');
+      assets = await res.json();
+      populateSelect(el('selStructure'), assets.videos, appState.structure_video, '— Select 3D Structure MP4 —');
+      populateSelect(el('selRendered'), assets.videos, appState.rendered_video, '— None —');
+      populateSelect(el('selStyle'), assets.images, appState.mode === 'first-frame' ? appState.frame0_image : appState.reference_image, '— Optional Style Image —');
+
+      const pp = el('selPromptPreset');
+      pp.innerHTML = '<option value="">Load .txt preset…</option>';
+      for (const p of assets.prompts) {
+        const opt = document.createElement('option');
+        opt.value = p.path;
+        opt.textContent = p.name;
+        pp.appendChild(opt);
+      }
+    }
+
+    async function fetchState(force = false) {
+      try {
+        const res = await fetch('/api/state');
+        const st = await res.json();
+        el('syncDot').className = jobActive ? 'dot busy' : 'dot';
+        el('syncText').textContent = jobActive ? 'Rendering on GPU…' : 'Blender Bridge Ready';
+        if (force || st.revision !== appState.revision) {
+          applyStateToUI(st, force);
+        }
+      } catch (_) {
+        el('syncDot').className = 'dot warn';
+        el('syncText').textContent = 'Server Offline';
+      }
+    }
+
+    async function pollJob() {
+      try {
+        const res = await fetch('/api/job');
+        const job = await res.json();
+        const st = job.status || 'idle';
+        jobActive = (st === 'running');
+
+        const tag = el('jobStatusTag');
+        tag.textContent = st.toUpperCase();
+        tag.className = st === 'running' ? 'tag tag-amber' : st === 'completed' ? 'tag tag-green' : st === 'failed' ? 'tag' : 'tag';
+
+        const p = job.progress || {};
+        el('progressFill').style.width = `${Math.min(100, p.percent || 0)}%`;
+        el('mFrames').textContent = `${p.done || 0} / ${p.total || 0}`;
+        el('mFps').textContent = p.fps ? p.fps.toFixed(2) : '—';
+        el('mVram').textContent = p.peak_vram_gb ? `${p.peak_vram_gb.toFixed(2)} GB` : '—';
+
+        if (job.logs && job.logs.length) {
+          const box = el('logBox');
+          box.textContent = job.logs.join('\n');
+          box.scrollTop = box.scrollHeight;
+        }
+
+        const btn = el('btnRender');
+        if (jobActive) {
+          btn.textContent = '■ Cancel Render';
+          btn.className = 'btn btn-danger';
+        } else {
+          btn.textContent = '▶ Render with PixRenderer';
+          btn.className = 'btn btn-primary';
+        }
+
+        if (lastJobStatus === 'running' && st === 'completed') {
+          showToast('Render complete! Loading output video.');
+          await loadAssets();
+          await fetchState(true);
+        }
+        lastJobStatus = st;
+      } catch (_) {}
+    }
+
+    // Split Wipe drag interaction
+    function setupWipeDrag() {
+      const stage = el('wipeStage');
+      const handle = el('wipeHandle');
+      const clip = el('wipeClip');
+      let dragging = false;
+
+      const updatePos = (clientX) => {
+        const rect = stage.getBoundingClientRect();
+        const pct = Math.max(2, Math.min(98, ((clientX - rect.left) / rect.width) * 100));
+        handle.style.left = pct + '%';
+        clip.style.clipPath = `inset(0 0 0 ${pct}%)`;
+      };
+
+      handle.addEventListener('pointerdown', (e) => { dragging = true; handle.setPointerCapture(e.pointerId); });
+      stage.addEventListener('pointerdown', (e) => { if (e.target === stage) { dragging = true; updatePos(e.clientX); } });
+      window.addEventListener('pointermove', (e) => { if (dragging) updatePos(e.clientX); });
+      window.addEventListener('pointerup', () => { dragging = false; });
+    }
+
+    // Nano Banana 3 Modal
+    async function openNanoModal() {
+      const structure = el('selStructure').value || appState.structure_video;
+      if (!structure) {
+        showToast('Select a source 3D structure video first.');
+        return;
+      }
+      el('nanoModal').classList.add('open');
+      el('nanoApiStatus').textContent = 'Extracting Frame 0 via ffmpeg…';
+      el('nanoUploadResult').style.display = 'none';
+
+      try {
+        const res = await fetch('/api/nanobanana_lock', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            structure_video: structure,
+            reference_image: appState.reference_image || el('selStyle').value,
+            prompt: el('txtPrompt').value,
+          }),
+        });
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || 'Failed to prepare Frame 0');
+
+        el('nanoFrame0Img').src = data.frame0_url;
+        el('dlFrame0').href = data.frame0_url;
+        el('nanoPrompt').value = data.overpaint_prompt;
+        if (data.reference_url) {
+          el('nanoRefImg').src = data.reference_url;
+          el('nanoRefName').textContent = baseName(data.reference_image);
+        } else {
+          el('nanoRefImg').removeAttribute('src');
+          el('nanoRefName').textContent = 'None selected';
+        }
+        if (data.gemini_api_configured) {
+          el('nanoApiStatus').innerHTML = '<span class="dot"></span> GEMINI_API_KEY detected (live API or manual upload)';
+          el('btnNanoGenerate').style.display = 'inline-flex';
+        } else {
+          el('nanoApiStatus').innerHTML = '<span class="dot warn"></span> Manual Mode (no GEMINI_API_KEY in .env)';
+          el('btnNanoGenerate').style.display = 'none';
+        }
+      } catch (err) {
+        el('nanoApiStatus').textContent = 'Error: ' + err.message;
+      }
+    }
+
+    async function uploadStyleFile(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async () => {
+        try {
+          const res = await fetch('/api/upload_style_image', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ filename: file.name, data_base64: reader.result }),
+          });
+          const data = await res.json();
+          if (!data.ok) throw new Error(data.error || 'Upload failed');
+          appState.frame0_image = data.path;
+          await loadAssets();
+          updateModeUI('first-frame');
+          el('selStyle').value = data.path;
+          updateStyleThumb(data.path);
+          el('nanoUploadResult').style.display = 'block';
+          el('nanoUploadResult').textContent = `✓ Locked "${data.filename}" as --first-frame! Ready to render.`;
+          showToast('Style frame locked as --first-frame!');
+        } catch (err) {
+          showToast('Upload failed: ' + err.message);
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // Event bindings
+    if (!isPopout) {
+      el('btnModeSide').addEventListener('click', () => {
+        document.body.classList.remove('mode-wipe');
+        el('btnModeSide').classList.add('active');
+        el('btnModeWipe').classList.remove('active');
+      });
+      el('btnModeWipe').addEventListener('click', () => {
+        document.body.classList.add('mode-wipe');
+        el('btnModeWipe').classList.add('active');
+        el('btnModeSide').classList.remove('active');
+        seekAll(masterVideo().currentTime || 0);
+      });
+      el('btnPopout').addEventListener('click', () => {
+        popoutWin = window.open(window.location.pathname + '?view=popout', 'sundsvall_monitor2', 'width=1280,height=720');
+        el('popoutStatus').textContent = popoutWin ? 'Monitor 2: active' : 'Monitor 2: popup blocked';
+        setTimeout(() => {
+          broadcastSync({ type: 'video', rendered_video: appState.rendered_video });
+          broadcastSync({ type: 'playState', playing: isPlaying, time: masterVideo().currentTime || 0, rate: parseFloat(el('selSpeed').value) || 1 });
+        }, 600);
+      });
+
+      el('btnRefresh').addEventListener('click', async () => { await loadAssets(); showToast('Workspace assets refreshed'); });
+
+      el('btnPlay').addEventListener('click', () => setPlaying(!isPlaying));
+      el('btnReset').addEventListener('click', () => seekAll(0));
+      el('btnPrev').addEventListener('click', () => { setPlaying(false); seekAll((masterVideo().currentTime || 0) - 1 / FPS); });
+      el('btnNext').addEventListener('click', () => { setPlaying(false); seekAll((masterVideo().currentTime || 0) + 1 / FPS); });
+      el('selSpeed').addEventListener('change', () => {
+        const rate = parseFloat(el('selSpeed').value) || 1;
+        for (const v of allVideos()) v.playbackRate = rate;
+        broadcastSync({ type: 'rate', rate });
+      });
+
+      const scrubber = el('scrubber');
+      scrubber.addEventListener('input', () => {
+        isScrubbing = true;
+        const dur = maxDuration();
+        if (dur > 0) seekAll(parseFloat(scrubber.value) * dur);
+      });
+      scrubber.addEventListener('change', () => { isScrubbing = false; });
+
+      window.addEventListener('keydown', (e) => {
+        if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+        if (e.code === 'Space') { e.preventDefault(); setPlaying(!isPlaying); }
+        if (e.code === 'ArrowLeft') { e.preventDefault(); setPlaying(false); seekAll((masterVideo().currentTime || 0) - 1 / FPS); }
+        if (e.code === 'ArrowRight') { e.preventDefault(); setPlaying(false); seekAll((masterVideo().currentTime || 0) + 1 / FPS); }
+      });
+
+      vidLeft.addEventListener('loadedmetadata', () => updateTimecodeUI(masterVideo().currentTime || 0));
+      vidRight.addEventListener('loadedmetadata', () => updateTimecodeUI(masterVideo().currentTime || 0));
+
+      el('btnLookRef').addEventListener('click', () => updateModeUI('reference-image'));
+      el('btnLookFirst').addEventListener('click', () => updateModeUI('first-frame'));
+      el('rngStrength').addEventListener('input', updateStrengthUI);
+      el('btnRandSeed').addEventListener('click', () => { el('inpSeed').value = Math.floor(Math.random() * 999999); });
+
+      el('frameChips').addEventListener('click', (e) => {
+        const btn = e.target.closest('.chip');
+        if (!btn) return;
+        maxFrames = parseInt(btn.dataset.frames, 10);
+        document.querySelectorAll('#frameChips .chip').forEach(c => c.classList.toggle('active', c === btn));
+      });
+
+      el('selStructure').addEventListener('change', (e) => {
+        appState.structure_video = e.target.value;
+        setVideoSrc(vidLeft, wipeLeft, el('leftFileLabel'), el('leftEmpty'), e.target.value);
+      });
+      el('selRendered').addEventListener('change', (e) => {
+        appState.rendered_video = e.target.value;
+        setVideoSrc(vidRight, wipeRight, el('rightFileLabel'), el('rightEmpty'), e.target.value);
+        broadcastSync({ type: 'video', rendered_video: e.target.value });
+      });
+      el('selStyle').addEventListener('change', (e) => {
+        if (appState.mode === 'first-frame') appState.frame0_image = e.target.value;
+        else appState.reference_image = e.target.value;
+        updateStyleThumb(e.target.value);
+      });
+      el('selPromptPreset').addEventListener('change', (e) => {
+        const found = assets.prompts.find(p => p.path === e.target.value);
+        if (found) el('txtPrompt').value = found.preview;
+      });
+
+      el('btnRender').addEventListener('click', async () => {
+        if (jobActive) {
+          await fetch('/api/cancel', { method: 'POST' });
+          showToast('Cancel signal sent');
+          pollJob();
+          return;
+        }
+        const payload = {
+          structure_video: el('selStructure').value,
+          mode: appState.mode,
+          style_image: el('selStyle').value,
+          prompt: el('txtPrompt').value.trim(),
+          strength: parseFloat(el('rngStrength').value),
+          seed: parseInt(el('inpSeed').value, 10) || 7,
+          max_frames: maxFrames,
+          fast: el('chkFast').checked,
+          crop: el('chkCrop').checked,
+        };
+        const res = await fetch('/api/render', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          showToast('Render error: ' + (data.error || res.statusText));
+          return;
+        }
+        el('logDrawer').open = true;
+        showToast(`Render job ${data.job_id} started!`);
+        pollJob();
+      });
+
+      // Nano Banana 3 modal controls
+      el('btnNanoModal').addEventListener('click', openNanoModal);
+      el('btnCloseNano').addEventListener('click', () => el('nanoModal').classList.remove('open'));
+      el('nanoModal').addEventListener('click', (e) => { if (e.target === el('nanoModal')) el('nanoModal').classList.remove('open'); });
+      el('btnCopyNanoPrompt').addEventListener('click', () => {
+        navigator.clipboard.writeText(el('nanoPrompt').value);
+        showToast('Nano Banana 3 prompt copied!');
+      });
+      el('btnNanoGenerate').addEventListener('click', async () => {
+        el('nanoApiStatus').textContent = 'Generating via Gemini API…';
+        const res = await fetch('/api/nanobanana_lock', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            structure_video: el('selStructure').value || appState.structure_video,
+            reference_image: appState.reference_image || el('selStyle').value,
+            prompt: el('txtPrompt').value,
+            generate: true,
+          }),
+        });
+        const data = await res.json();
+        if (data.generated && data.locked_image_path) {
+          el('nanoUploadResult').style.display = 'block';
+          el('nanoUploadResult').textContent = `✓ ${data.generation_message} — locked as --first-frame!`;
+          await loadAssets();
+          updateModeUI('first-frame');
+          el('selStyle').value = data.locked_image_path;
+          updateStyleThumb(data.locked_image_path);
+          showToast('API style lock complete!');
+        } else {
+          el('nanoApiStatus').textContent = data.generation_message || data.error || 'No image returned';
+        }
+      });
+
+      const dz = el('nanoDropzone');
+      const fi = el('nanoFileInput');
+      dz.addEventListener('click', () => fi.click());
+      fi.addEventListener('change', (e) => uploadStyleFile(e.target.files[0]));
+      dz.addEventListener('dragover', (e) => { e.preventDefault(); dz.classList.add('dragover'); });
+      dz.addEventListener('dragleave', () => dz.classList.remove('dragover'));
+      dz.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dz.classList.remove('dragover');
+        if (e.dataTransfer.files.length) uploadStyleFile(e.dataTransfer.files[0]);
+      });
+
+      setupWipeDrag();
+    }
+
+    // Receive sync messages in Pop-out Monitor 2
+    if (syncChannel && isPopout) {
+      syncChannel.addEventListener('message', (e) => {
+        const msg = e.data || {};
+        if (msg.type === 'video' && msg.rendered_video) {
+          setVideoSrc(vidRight, null, el('rightFileLabel'), el('rightEmpty'), msg.rendered_video);
+        } else if (msg.type === 'seek' && typeof msg.time === 'number' && vidRight.src) {
+          try { vidRight.currentTime = msg.time; } catch (_) {}
+        } else if (msg.type === 'playState') {
+          vidRight.playbackRate = msg.rate || 1;
+          if (typeof msg.time === 'number') { try { vidRight.currentTime = msg.time; } catch (_) {} }
+          if (msg.playing) vidRight.play().catch(() => {}); else vidRight.pause();
+        } else if (msg.type === 'rate') {
+          vidRight.playbackRate = msg.rate || 1;
+        }
+      });
+    }
+
+    // Boot
+    (async function init() {
+      updateStrengthUI();
+      await fetchState(true);
+      await loadAssets();
+      if (!isPopout) {
+        // Re-apply selects after asset list arrives
+        if (appState.structure_video) el('selStructure').value = appState.structure_video;
+        if (appState.rendered_video) el('selRendered').value = appState.rendered_video;
+        updateModeUI(appState.mode || 'reference-image');
+        pollJob();
+        setInterval(() => fetchState(false), 2000);
+        setInterval(pollJob, 1500);
+        setInterval(() => {
+          if (popoutWin && popoutWin.closed) {
+            popoutWin = null;
+            el('popoutStatus').textContent = 'Monitor 2: closed';
+          }
+        }, 1500);
+        requestAnimationFrame(tickLoop);
+      }
+    })();
+  </script>
+</body>
+</html>
